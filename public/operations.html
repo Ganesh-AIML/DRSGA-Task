@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations & Nursing Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0e27;
+      --bg-secondary: #151932;
+      --bg-card: #1a1f3a;
+      --text-primary: #e4e8f0;
+      --text-secondary: #9ca3af;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --border-color: #2d3348;
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-secondary);
+      padding: 24px 32px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      justify-self: start;
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-self: center;
+    }
+
+    .nav-button {
+      text-decoration: none;
+      color: var(--text-secondary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-button:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-button.active {
+      color: var(--text-primary);
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .header-right {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-self: end;
+    }
+
+    .date-range {
+      font-size: 14px;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .user-profile {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Stat Cards */
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--accent-blue);
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .stat-card.red { border-left-color: var(--accent-red); }
+    .stat-card.green { border-left-color: var(--accent-green); }
+    .stat-card.cyan { border-left-color: var(--accent-cyan); }
+    .stat-card.orange { border-left-color: var(--accent-orange); }
+    .stat-card.purple { border-left-color: var(--accent-purple); }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-unit {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .stat-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .badge.success {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent-green);
+    }
+
+    .badge.warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--accent-yellow);
+    }
+
+    .badge.danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--accent-red);
+    }
+
+    /* Charts Grid */
+    .chart-row-large {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-row-medium {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-container {
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-icon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+    }
+
+    /* Action Panel */
+    .action-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 24px;
+    }
+
+    .action-card {
+      background: var(--bg-card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .action-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert-box {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid var(--accent-red);
+      padding: 16px;
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .recommendations-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .recommendations-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .recommendations-list li:last-child {
+      border-bottom: none;
+    }
+
+    .recommendations-list li:before {
+      content: "→";
+      color: var(--accent-cyan);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .analysis-item {
+      padding: 16px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .analysis-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .analysis-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      font-size: 18px;
+      color: var(--text-secondary);
+    }
+
+    /* Custom Info Icon */
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: bold;
+  font-family: serif;
+  margin-left: 12px; /* Adds the space you requested */
+  cursor: help;
+  position: relative;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Hover & Focus Effects */
+.info-icon:hover {
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  background: rgba(6, 182, 212, 0.15); /* Cyan tint */
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
+  transform: scale(1.1);
+}
+
+/* Tooltip Styling */
+.info-icon:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 130%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-cyan);
+  color: var(--text-primary);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  z-index: 100;
+  font-family: 'Inter', sans-serif;
+  font-weight: normal;
+}
+
+    @media (max-width: 768px) {
+      .stat-cards,
+      .chart-row-large,
+      .chart-row-medium,
+      .action-panel {
+        grid-template-columns: 1fr;
+      }
+      
+      .header-info {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">Operations & Nursing Dashboard</div>
+      
+      <div class="header-nav">
+        <a href="/index.html" class="nav-button">Strategic</a>
+        <a href="/quality.html" class="nav-button">Quality & Audit</a>
+        <a href="/operations.html" class="nav-button active">Operations</a>
+        <a href="/nabh.html" class="nav-button">NABH</a>
+      </div>
+
+      <div class="header-right">
+        <div class="date-range" id="dateRange">Loading...</div>
+        <div class="user-profile">AD</div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" id="loading">Loading operations data...</div>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardContent" style="display: none;">
+      <!-- Stat Cards -->
+      <div class="stat-cards">
+        <div class="stat-card red">
+          <div class="stat-label">Staff Absenteeism
+            <span class="info-icon" data-tooltip="Percentage of scheduled shifts missed by staff">i</span>
+          </div>
+          <div class="stat-value">
+            <span id="staffAbsenteeism">--</span><span class="stat-unit">%</span>
+          </div>
+          <div class="stat-subtitle">Employee absence rate</div>
+          <div id="absenteeismBadge"></div>
+        </div>
+        
+        <div class="stat-card cyan">
+          <div class="stat-label">Average Length of Stay
+            <span class="info-icon" data-tooltip="Avg number of days a patient occupies a bed">i</span>
+          </div>
+          <div class="stat-value">
+            <span id="avgLOS">--</span><span class="stat-unit">Days</span>
+          </div>
+          <div class="stat-subtitle">Patient throughput metric</div>
+        </div>
+        
+        <div class="stat-card green">
+          <div class="stat-label">Avg Waiting Time
+            <span class="info-icon" data-tooltip="Avg time patients wait for OPD or Diagnostics">i</span>
+          </div>
+          <div class="stat-value">
+            <span id="avgWaitTime">--</span><span class="stat-unit">Min</span>
+          </div>
+          <div class="stat-subtitle">Service delivery speed</div>
+        </div>
+        
+        <div class="stat-card orange">
+          <div class="stat-label">Discharge Turnaround
+            <span class="info-icon" data-tooltip="Time taken from patient discharge order to actual discharge">i</span>
+          </div>
+          <div class="stat-value">
+            <span id="dischargeTime">--</span><span class="stat-unit">Min</span>
+          </div>
+          <div class="stat-subtitle">Bed release efficiency</div>
+        </div>
+        
+        <div class="stat-card purple">
+          <div class="stat-label">Equipment Downtime
+            <span class="info-icon" data-tooltip="Total downtime for all equipment last month">i</span>
+          </div>
+          <div class="stat-value">
+            <span id="equipmentDowntime">--</span><span class="stat-unit">Hrs</span>
+          </div>
+          <div class="stat-subtitle">Last month total</div>
+        </div>
+      </div>
+
+      <!-- Operational Efficiency Charts -->
+      <div class="chart-row-large">
+        <div class="chart-container">
+          <div class="chart-title">
+            <span class="chart-icon" style="background: var(--accent-cyan);"></span>
+            Staffing vs. Errors (Dual-Axis Analysis)
+            <span class="info-icon" data-tooltip="Staffing levels vs. error rates over time">i</span>
+          </div>
+          <div id="staffingErrors"></div>
+        </div>
+        
+        <div class="chart-container">
+          <div class="chart-title">
+            <span class="chart-icon" style="background: var(--accent-orange);"></span>
+            Patient Flow Bottlenecks
+            <span class="info-icon" data-tooltip="Identifies bottlenecks in patient flow">i</span>
+          </div>
+          <div id="waitingTimes"></div>
+        </div>
+      </div>
+
+      <!-- Throughput & Capacity Charts -->
+      <div class="chart-row-medium">
+        <div class="chart-container">
+          <div class="chart-title">
+            <span class="chart-icon" style="background: var(--accent-blue);"></span>
+            Bed Turnover Velocity
+            <span class="info-icon" data-tooltip="Speed of bed re-occupancy after discharge">i</span>
+          </div>
+          <div id="bedTurnover"></div>
+        </div>
+        
+        <div class="chart-container">
+          <div class="chart-title">
+            <span class="chart-icon" style="background: var(--accent-green);"></span>
+            Nursing Workload Trend
+            <span class="info-icon" data-tooltip="Tracks Nurse-to-Patient ratio over time">i</span>
+          </div>
+          <div id="nursingWorkload"></div>
+        </div>
+        
+        <div class="chart-container">
+          <div class="chart-title">
+            <span class="chart-icon" style="background: var(--accent-yellow);"></span>
+            Next Shift Forecast
+            <span class="info-icon" data-tooltip="Predicted staffing needs for upcoming shifts">i</span>
+          </div>
+          <div id="shiftForecast"></div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="action-panel">
+        <div class="action-card">
+          <div class="action-title" style="color: var(--accent-red);">🚨 Operational Alerts <span class="info-icon" data-tooltip="Critical warnings for staffing or flow delays">i</span></div>
+          <div class="alert-box" id="alerts">No alerts</div>
+        </div>
+        
+        <div class="action-card">
+          <div class="action-title" style="color: var(--accent-cyan);">📋 Action Items <span class="info-icon" data-tooltip="Tasks to optimize patient flow and resource use">i</span></div>
+          <ul class="recommendations-list" id="recommendations"></ul>
+        </div>
+        
+        <div class="action-card">
+          <div class="action-title" style="color: var(--accent-orange);">⚡ Risk Analysis <span class="info-icon" data-tooltip="Total downtime for all equipment last month">i</span></div>
+          <div class="analysis-item">
+            <div class="analysis-label">Delay Propagation Risk</div>
+            <div class="analysis-value" id="delayRisk">--</div>
+            <div class="stat-subtitle" style="margin-top: 8px;">Impact score on downstream operations</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let operationsData = [];
+
+    // Fetch data from API
+    async function fetchData() {
+      try {
+        const response = await fetch('http://localhost:3000/api/operations-data');
+        const data = await response.json();
+        operationsData = data;
+        renderDashboard();
+      } catch (error) {
+        document.getElementById('loading').innerHTML = 
+          'Error loading data. Please ensure the server is running and hospital_operations_data.csv is in place.';
+        console.error('Error:', error);
+      }
+    }
+
+    function renderDashboard() {
+      if (operationsData.length === 0) return;
+
+      const latestData = operationsData[operationsData.length - 1];
+
+      // Hide loading, show content
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('dashboardContent').style.display = 'block';
+
+      // Update header date range
+      const firstMonth = operationsData[0].Month;
+      const lastMonth = latestData.Month;
+      document.getElementById('dateRange').textContent = `${firstMonth} - ${lastMonth}`;
+
+      // Update Stat Cards
+      const absenteeism = latestData.Staff_Absenteeism;
+      document.getElementById('staffAbsenteeism').textContent = absenteeism.toFixed(2);
+      
+      // Add badge based on absenteeism
+      const absenteeismBadge = document.getElementById('absenteeismBadge');
+      if (absenteeism < 0.5) {
+        absenteeismBadge.innerHTML = '<span class="badge success">Excellent</span>';
+      } else if (absenteeism < 1.0) {
+        absenteeismBadge.innerHTML = '<span class="badge warning">Acceptable</span>';
+      } else {
+        absenteeismBadge.innerHTML = '<span class="badge danger">Critical</span>';
+      }
+
+      document.getElementById('avgLOS').textContent = latestData.Average_Length_of_Stay.toFixed(2);
+      document.getElementById('avgWaitTime').textContent = latestData.Waiting_Time_Avg.toFixed(1);
+      document.getElementById('dischargeTime').textContent = latestData.Discharge_Turnaround_Time.toFixed(1);
+      document.getElementById('equipmentDowntime').textContent = latestData.Equipment_Downtime_Hrs.toFixed(1);
+
+      // Alerts and Recommendations
+      document.getElementById('alerts').textContent = 
+        latestData.Alerts_Ops && latestData.Alerts_Ops.trim() !== '' 
+          ? latestData.Alerts_Ops 
+          : 'No operational alerts at this time';
+      
+      const recommendations = latestData.Recommendations_Ops && latestData.Recommendations_Ops.trim() !== ''
+        ? latestData.Recommendations_Ops.split('.').filter(r => r.trim()) 
+        : ['Continue monitoring key operational metrics'];
+      
+      const recList = document.getElementById('recommendations');
+      recList.innerHTML = recommendations.map(rec => `<li>${rec.trim()}</li>`).join('');
+
+      // Risk Analysis
+      document.getElementById('delayRisk').textContent = latestData.Delay_Propagation_Risk.toFixed(2);
+
+      // Render Charts
+      renderStaffingErrors();
+      renderWaitingTimes();
+      renderBedTurnover();
+      renderNursingWorkload();
+      renderShiftForecast();
+    }
+
+    function renderStaffingErrors() {
+      const months = operationsData.map(d => d.Month);
+      
+      const options = {
+        series: [
+          {
+            name: 'Staffing Index',
+            type: 'column',
+            data: operationsData.map(d => d.Staffing_Index)
+          },
+          {
+            name: 'Error Rate',
+            type: 'line',
+            data: operationsData.map(d => d.Error_Rate_Trace)
+          }
+        ],
+        chart: { 
+          height: 320, 
+          type: 'line',
+          toolbar: { show: false }, 
+          background: 'transparent' 
+        },
+        stroke: {
+          width: [0, 3],
+          curve: 'smooth'
+        },
+        plotOptions: {
+          bar: {
+            columnWidth: '60%',
+            borderRadius: 4
+          }
+        },
+        fill: {
+          opacity: [0.85, 1]
+        },
+        labels: months,
+        markers: {
+          size: [0, 5],
+          hover: { size: 7 }
+        },
+        xaxis: {
+          labels: { style: { colors: '#9ca3af' } }
+        },
+        yaxis: [
+          {
+            title: {
+              text: 'Staffing Index',
+              style: { color: '#9ca3af' }
+            },
+            labels: { 
+              style: { colors: '#9ca3af' },
+              formatter: (val) => val.toFixed(1)
+            }
+          },
+          {
+            opposite: true,
+            title: {
+              text: 'Error Rate',
+              style: { color: '#9ca3af' }
+            },
+            labels: { 
+              style: { colors: '#9ca3af' },
+              formatter: (val) => val.toFixed(1)
+            }
+          }
+        ],
+        tooltip: {
+          theme: 'dark',
+          shared: true,
+          intersect: false
+        },
+        legend: {
+          position: 'top',
+          horizontalAlign: 'center',
+          labels: { colors: '#9ca3af' }
+        },
+        colors: ['#06b6d4', '#ef4444'],
+        theme: { mode: 'dark' }
+      };
+
+      new ApexCharts(document.querySelector("#staffingErrors"), options).render();
+    }
+
+    function renderWaitingTimes() {
+      const months = operationsData.map(d => d.Month);
+      const series = [
+        { 
+          name: 'Pathology', 
+          data: operationsData.map(d => d['Waiting_Time - Waiting time for Pathology']) 
+        },
+        { 
+          name: 'X-Ray', 
+          data: operationsData.map(d => d['Waiting_Time - Waiting time for XRay']) 
+        }
+      ];
+
+      const options = {
+        series: series,
+        chart: { 
+          type: 'bar', 
+          height: 320, 
+          toolbar: { show: false }, 
+          background: 'transparent' 
+        },
+        plotOptions: { 
+          bar: { 
+            horizontal: false, 
+            columnWidth: '60%', 
+            borderRadius: 4,
+            dataLabels: { position: 'top' }
+          } 
+        },
+        dataLabels: {
+          enabled: true,
+          offsetY: -20,
+          style: { colors: ['#fff'], fontSize: '11px' },
+          formatter: (val) => `${val.toFixed(1)}`
+        },
+        stroke: { show: true, width: 2, colors: ['transparent'] },
+        xaxis: { 
+          categories: months, 
+          labels: { style: { colors: '#9ca3af' } } 
+        },
+        yaxis: { 
+          labels: { 
+            style: { colors: '#9ca3af' },
+            formatter: (val) => `${val.toFixed(0)} min`
+          },
+          title: { text: 'Waiting Time (minutes)', style: { color: '#9ca3af' } }
+        },
+        fill: { opacity: 1 },
+        theme: { mode: 'dark' },
+        tooltip: { 
+          theme: 'dark',
+          y: { formatter: (val) => `${val.toFixed(1)} minutes` }
+        },
+        colors: ['#fb923c', '#a855f7'],
+        legend: {
+          position: 'top',
+          horizontalAlign: 'center',
+          labels: { colors: '#9ca3af' }
+        }
+      };
+
+      new ApexCharts(document.querySelector("#waitingTimes"), options).render();
+    }
+
+    function renderBedTurnover() {
+      const months = operationsData.map(d => d.Month);
+      
+      const options = {
+        series: [
+          {
+            name: 'Avg Length of Stay',
+            type: 'column',
+            data: operationsData.map(d => d['ALOS - Average length of stay'])
+          },
+          {
+            name: 'Discharge Time',
+            type: 'line',
+            data: operationsData.map(d => d.Discharge_Turnaround_Time)
+          }
+        ],
+        chart: { 
+          height: 300, 
+          type: 'line',
+          toolbar: { show: false }, 
+          background: 'transparent' 
+        },
+        stroke: {
+          width: [0, 3],
+          curve: 'smooth'
+        },
+        plotOptions: {
+          bar: {
+            columnWidth: '60%',
+            borderRadius: 4
+          }
+        },
+        fill: {
+          opacity: [0.85, 1]
+        },
+        labels: months,
+        markers: {
+          size: [0, 5]
+        },
+        xaxis: {
+          labels: { style: { colors: '#9ca3af' } }
+        },
+        yaxis: [
+          {
+            title: {
+              text: 'Days',
+              style: { color: '#9ca3af' }
+            },
+            labels: { 
+              style: { colors: '#9ca3af' },
+              formatter: (val) => val.toFixed(1)
+            }
+          },
+          {
+            opposite: true,
+            title: {
+              text: 'Minutes',
+              style: { color: '#9ca3af' }
+            },
+            labels: { 
+              style: { colors: '#9ca3af' },
+              formatter: (val) => val.toFixed(0)
+            }
+          }
+        ],
+        tooltip: {
+          theme: 'dark',
+          shared: true,
+          intersect: false
+        },
+        legend: {
+          position: 'top',
+          horizontalAlign: 'center',
+          labels: { colors: '#9ca3af' }
+        },
+        colors: ['#3b82f6', '#10b981'],
+        theme: { mode: 'dark' }
+      };
+
+      new ApexCharts(document.querySelector("#bedTurnover"), options).render();
+    }
+
+    function renderNursingWorkload() {
+      const months = operationsData.map(d => d.Month);
+      const values = operationsData.map(d => d['Nurse_Patient_Ratio - NURSE PATIENT RATIO FOR WARDS']);
+
+      const options = {
+        series: [{ name: 'Nurse:Patient Ratio', data: values }],
+        chart: { 
+          type: 'area', 
+          height: 300, 
+          toolbar: { show: false }, 
+          background: 'transparent' 
+        },
+        dataLabels: { enabled: false },
+        stroke: { 
+          curve: 'smooth', 
+          width: 2, 
+          colors: ['#10b981'] 
+        },
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.6,
+            opacityTo: 0.1,
+            stops: [0, 100]
+          },
+          colors: ['#10b981']
+        },
+        xaxis: { 
+          categories: months, 
+          labels: { style: { colors: '#9ca3af' } } 
+        },
+        yaxis: {
+          labels: {
+            style: { colors: '#9ca3af' },
+            formatter: (val) => `1:${val.toFixed(1)}`
+          },
+          title: { text: 'Ratio', style: { color: '#9ca3af' } }
+        },
+        theme: { mode: 'dark' },
+        tooltip: {
+          theme: 'dark',
+          y: { formatter: (val) => `1:${val.toFixed(2)}` }
+        },
+        markers: {
+          size: 4,
+          colors: ['#10b981'],
+          strokeWidth: 0,
+          hover: { size: 6 }
+        },
+        annotations: {
+          yaxis: [{
+            y: 5,
+            borderColor: '#f59e0b',
+            label: {
+              borderColor: '#f59e0b',
+              style: {
+                color: '#fff',
+                background: '#f59e0b'
+              },
+              text: 'Safe Level: 1:5'
+            }
+          }]
+        }
+      };
+
+      new ApexCharts(document.querySelector("#nursingWorkload"), options).render();
+    }
+
+    function renderShiftForecast() {
+      const forecastValue = operationsData[operationsData.length - 1].Next_Shift_Workload_Forecast;
+      
+      let color = '#10b981'; // Green
+      let label = 'Manageable';
+      
+      if (forecastValue > 80) {
+        color = '#ef4444'; // Red
+        label = 'Critical';
+      } else if (forecastValue > 60) {
+        color = '#f59e0b'; // Yellow
+        label = 'High';
+      }
+
+      const options = {
+        series: [forecastValue],
+        chart: {
+          height: 280,
+          type: 'radialBar',
+          background: 'transparent'
+        },
+        plotOptions: {
+          radialBar: {
+            startAngle: -135,
+            endAngle: 135,
+            hollow: {
+              margin: 0,
+              size: '70%',
+              background: 'transparent',
+              position: 'front',
+            },
+            track: {
+              background: '#2d3348',
+              strokeWidth: '100%',
+              margin: 0
+            },
+            dataLabels: {
+              show: true,
+              name: {
+                offsetY: -10,
+                show: true,
+                color: '#9ca3af',
+                fontSize: '14px'
+              },
+              value: {
+                formatter: function(val) {
+                  return parseInt(val) + '%';
+                },
+                color: '#e4e8f0',
+                fontSize: '36px',
+                show: true,
+              }
+            }
+          }
+        },
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shade: 'dark',
+            type: 'horizontal',
+            shadeIntensity: 0.5,
+            gradientToColors: [color],
+            inverseColors: false,
+            opacityFrom: 1,
+            opacityTo: 1,
+            stops: [0, 100]
+          }
+        },
+        stroke: {
+          lineCap: 'round'
+        },
+        labels: [label],
+        colors: [color],
+        theme: { mode: 'dark' }
+      };
+
+      new ApexCharts(document.querySelector("#shiftForecast"), options).render();
+    }
+
+    // Initialize
+    fetchData();
+  </script>
+</body>
+</html>
