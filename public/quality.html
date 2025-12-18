@@ -531,7 +531,7 @@
     // Fetch data from API
     async function fetchData() {
       try {
-        const response = await fetch('http://localhost:3000/api/quality-data');
+        const response = await fetch('/api/quality-data');
         const data = await response.json();
         qualityData = data;
         renderDashboard();
