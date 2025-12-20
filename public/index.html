@@ -365,7 +365,6 @@
   font-weight: normal;
 }
 
-
     @media (max-width: 768px) {
       .stat-cards {
         grid-template-columns: 1fr;
@@ -380,6 +379,162 @@
         grid-template-columns: 1fr;
       }
     }
+
+
+    @media (max-width: 768px) {
+  /* Container padding reduction */
+  .container {
+    padding: 12px;
+  }
+
+  /* Header - Stack vertically */
+  .header {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .header-title {
+    justify-self: center;
+    font-size: 22px;
+    text-align: center;
+  }
+
+  .header-nav {
+    justify-self: stretch;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .nav-button {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .header-right {
+    justify-self: center;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .date-range {
+    text-align: center;
+  }
+
+  /* KPI Cards - 2x2 Grid */
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+  }
+
+  .stat-trend {
+    font-size: 10px;
+  }
+
+  /* Chart Rows - Single Column */
+  .chart-row-large,
+  .chart-row-medium {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  /* Chart Containers */
+  .chart-container {
+    padding: 16px;
+    min-height: 300px;
+  }
+
+  .chart-title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* Specific Chart Heights */
+  #riskHeatmap,
+  #supplyChainRadar {
+    width: 100%;
+    min-height: 300px;
+  }
+
+  /* Action Panel - Single Column at Bottom */
+  .action-panel {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    order: 999; /* Ensures it goes to the bottom */
+  }
+
+  .action-card {
+    padding: 16px;
+  }
+
+  .action-title {
+    font-size: 15px;
+  }
+
+  .alert-box {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .recommendations-list li {
+    padding: 10px 0;
+    font-size: 13px;
+  }
+
+  .prediction-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .prediction-item {
+    padding: 12px;
+  }
+
+  .prediction-label {
+    font-size: 11px;
+  }
+
+  .prediction-value {
+    font-size: 18px;
+  }
+
+  /* Info Icon - Reduce size on mobile */
+  .info-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    margin-left: 8px;
+  }
+
+  .info-icon:hover::after {
+    font-size: 9px;
+    padding: 6px 10px;
+    white-space: normal;
+    max-width: 200px;
+  }
+
+  /* Loading State */
+  .loading {
+    padding: 40px 20px;
+    font-size: 16px;
+  }
+}
   </style>
 </head>
 <body>
